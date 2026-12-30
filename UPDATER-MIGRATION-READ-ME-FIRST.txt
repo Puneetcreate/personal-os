@@ -1,0 +1,11 @@
+PERSONAL OS 0.4.0 — UPDATER MIGRATION
+
+Read UPDATER-SETUP-GUIDE.md before publishing.
+Run CONFIGURE-UPDATES-ONCE.bat once.
+Create the public GitHub repository named in that setup.
+Add the two GitHub Actions secrets.
+Run the Publish Personal OS workflow.
+Install the resulting setup EXE over 0.3.4 once.
+After this migration, use Settings > About > Check now for future updates.
+
+Never share or upload %USERPROFILE%\.tauri\personal-os.key.

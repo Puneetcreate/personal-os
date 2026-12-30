@@ -1,0 +1,7 @@
+PERSONAL OS WINDOWS BUILD SCRIPT FIX
+
+Replace the existing BUILD-WINDOWS-INSTALLER.bat in the personal-os folder with the file supplied separately or use this updated project ZIP.
+
+The fix adds CALL before `npm --version`. On Windows, npm is commonly exposed as npm.cmd; invoking a .cmd file from another batch file without CALL transfers control away from the parent script. This caused the prior script to stop immediately after printing the npm version.
+
+After replacement, run `call BUILD-WINDOWS-INSTALLER.bat` from Command Prompt in the personal-os folder.
