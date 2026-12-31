@@ -109,16 +109,22 @@
       Math.min(smooth(330, 390, mins), 1 - smooth(1050, 1110, mins));
 
     let brightness = 0.56, wash = 'rgba(13,17,31,.66)', stars = 0.92, moon = 0.95, saturation = 0.78;
+    let clouds = 0.18, rays = 0, haze = 0.16, halo = 0;
     if (phase === 'sunrise') {
       const t = smooth(315, 420, mins);
       brightness = 0.68 + t * 0.24; wash = `rgba(196,74,60,${(0.40 - t * 0.22).toFixed(3)})`;
       stars = 0.55 * (1 - t); moon = 0.40 * (1 - t); saturation = 0.92;
+      clouds = 0.48; rays = 0.72; haze = 0.55; halo = 0.82;
     } else if (phase === 'day') {
       brightness = 1.08; wash = 'rgba(112,139,167,.15)'; stars = 0; moon = 0; saturation = 0.90;
+      clouds = 0.30; rays = 0.30; haze = 0.34; halo = 0.55;
     } else if (phase === 'sunset') {
       const t = smooth(990, 1125, mins);
       brightness = 0.92 - t * 0.30; wash = `rgba(190,54,50,${(0.22 + t * 0.28).toFixed(3)})`;
       stars = t * 0.42; moon = t * 0.50; saturation = 1.02;
+      clouds = 0.56; rays = 0.62 * (1 - t * 0.45); haze = 0.62; halo = 0.76 * (1 - t * 0.25);
+    } else {
+      clouds = 0.13; rays = 0; haze = 0.12; halo = 0;
     }
 
     scene.dataset.phase = phase;
@@ -130,6 +136,10 @@
     scene.style.setProperty('--scene-wash', wash);
     scene.style.setProperty('--stars-opacity', stars.toFixed(3));
     scene.style.setProperty('--moon-opacity', moon.toFixed(3));
+    scene.style.setProperty('--scene-cloud-opacity', clouds.toFixed(3));
+    scene.style.setProperty('--scene-ray-opacity', rays.toFixed(3));
+    scene.style.setProperty('--scene-haze-opacity', haze.toFixed(3));
+    scene.style.setProperty('--sun-halo-opacity', halo.toFixed(3));
     const clock = $('indiaSceneClock');
     if (clock) clock.textContent = `IST · ${String(hour).padStart(2,'0')}:${String(minute).padStart(2,'0')}`;
     scene.setAttribute('aria-label', `${phase} mountain scene synchronized to India Standard Time`);
@@ -353,7 +363,7 @@
     await syncAutostartSetting();
     render(); bindGlobalEvents();
     updateIndiaScene();
-    if (!indiaSceneTimer) indiaSceneTimer = setInterval(updateIndiaScene, 30000);
+    if (!indiaSceneTimer) indiaSceneTimer = setInterval(updateIndiaScene, 1000);
     await maybeSendDailyBriefing();
     await checkTaskReminders();
     if (!reminderTimer) reminderTimer = setInterval(async () => { await maybeSendDailyBriefing(); await checkTaskReminders(); }, 20000);
@@ -401,7 +411,11 @@
     const toggle = $('sidebarToggle');
     if (toggle) {
       const label = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
-      toggle.textContent = collapsed ? '›' : '‹';
+      const glyph = toggle.querySelector('.sidebar-toggle-glyph');
+      const labelNode = toggle.querySelector('.sidebar-toggle-label');
+      if (glyph) glyph.textContent = collapsed ? '›' : '‹';
+      else toggle.textContent = collapsed ? '›' : '‹';
+      if (labelNode) labelNode.textContent = label;
       toggle.dataset.tooltip = label;
       toggle.title = label;
       toggle.setAttribute('aria-label', label);
@@ -524,11 +538,17 @@
       <section class="welcome-panel" aria-label="Puneet's daily overview">
         <div class="india-scene" id="indiaScene" data-phase="night" aria-hidden="true">
           <div class="scene-mountains"></div>
-          <div class="scene-clouds"></div>
+          <div class="scene-clouds scene-clouds-back"></div>
+          <div class="scene-light-rays"></div>
+          <div class="scene-clouds scene-clouds-front"></div>
           <div class="scene-stars"></div>
+          <div class="scene-haze"></div>
+          <div class="scene-sun-glow"></div>
           <div class="scene-sun"></div>
           <div class="scene-moon"></div>
+          <div class="scene-ridge"></div>
           <div class="scene-colorwash"></div>
+          <div class="scene-grain"></div>
         </div>
         <div class="welcome-copy">
           <div class="welcome-kicker"><span>${esc(todayLong())}</span><span class="india-clock" id="indiaSceneClock">IST · --:--</span></div>

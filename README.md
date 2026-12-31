@@ -113,3 +113,12 @@ Official Tauri Windows prerequisites: https://v2.tauri.app/start/prerequisites/
 - Added Settings → About → Check for updates and download/install flow.
 - Added one-time GitHub Releases feed configuration, signing-key generation helper, and GitHub Actions publish workflow.
 - The updater is not active until `CONFIGURE-UPDATES-ONCE.bat`, GitHub repository setup, and GitHub Actions secrets are completed.
+
+## Version 0.4.1
+
+- Sidebar toggle has a dedicated reserved row and cannot overlap navigation icons.
+- The welcome-card mountain scene has multi-layer deterministic animation synchronized to India Standard Time.
+- Windows app icon assets use the crimson-backed dragon emblem.
+- Existing updater public key and endpoint are preserved.
+
+See `UPDATE-0.4.1.md` for publishing and taskbar-pin refresh notes.

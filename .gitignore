@@ -7,6 +7,7 @@ src-tauri/target/
 .env
 .env.*
 *.key
+*.pub
 *.pem
 *.p12
 *.pfx

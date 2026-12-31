@@ -1,6 +1,6 @@
 {
   "name": "personal-os",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "description": "Native Windows desktop personal workspace built with Tauri 2, local SQLite and a React-free lightweight frontend.",
   "type": "module",

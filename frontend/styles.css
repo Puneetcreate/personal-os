@@ -638,3 +638,271 @@ html.dark { background-color:#101012 !important; }
 .scene-sun { margin-top:-3%; }
 /* Keep the page canvas edge-to-edge even when the WebView shows a vertical scrollbar. */
 body, html, #appShell, .app-shell, .main-area { max-width:100%; }
+
+
+/* PERSONAL OS 0.4.1 — dedicated sidebar control slot and cinematic scene polish. */
+.brand-row {
+  min-height: 44px;
+  padding: 0 8px 8px;
+  flex: 0 0 auto;
+}
+.sidebar-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 48px;
+  flex: 0 0 48px;
+  margin: 0 4px 10px;
+  padding: 0 3px;
+}
+.sidebar-toggle {
+  position: static !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--panel-soft);
+  color: var(--text);
+  box-shadow: 0 3px 12px rgba(0,0,0,.10);
+  cursor: pointer;
+  z-index: 2;
+}
+.sidebar-toggle-glyph {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  font-size: 22px;
+  line-height: 1;
+}
+.sidebar-toggle-label {
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.sidebar-toggle:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  transform: translateY(-1px);
+}
+.sidebar-collapsed .brand-row {
+  min-height: 42px;
+  padding: 0;
+  justify-content: center;
+  position: relative;
+}
+.sidebar-collapsed .brand-mark { width: 38px; height: 38px; flex: 0 0 38px; }
+.sidebar-collapsed .brand-copy { display: none !important; }
+.sidebar-collapsed .sidebar-toggle-row {
+  min-height: 48px;
+  height: 48px;
+  flex-basis: 48px;
+  justify-content: center;
+  margin: 8px 0 10px;
+  padding: 0;
+}
+.sidebar-collapsed .sidebar-toggle {
+  position: static !important;
+  width: 42px;
+  height: 38px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 11px;
+}
+.sidebar-collapsed .sidebar-toggle-label { display: none !important; }
+.sidebar-collapsed .nav-list { margin-top: 0; }
+.sidebar-collapsed .nav-item { position: relative; z-index: 1; }
+.sidebar-collapsed .nav-item[data-tooltip]::after { z-index: 10000; }
+
+/* The whole animated landscape remains clipped to the hero card. */
+.welcome-panel { overflow: hidden; clip-path: inset(0 round 18px); isolation: isolate; }
+.india-scene { overflow: hidden; border-radius: inherit; }
+.scene-mountains {
+  z-index: 0;
+  inset: -10% -6% -8%;
+  transform: scale(1.12) translate3d(-.8%,.25%,0);
+  animation: mountainParallax 58s cubic-bezier(.42,0,.58,1) infinite alternate;
+  transition: filter 38s linear;
+  will-change: transform, filter;
+}
+.scene-clouds {
+  position: absolute;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  will-change: transform, opacity;
+}
+.scene-clouds-back {
+  z-index: 1;
+  inset: -12% -32% 25%;
+  opacity: calc(var(--scene-cloud-opacity, .2) * .72);
+  filter: blur(21px);
+  background:
+    radial-gradient(ellipse at 12% 44%, rgba(255,190,163,.34) 0 7%, transparent 25%),
+    radial-gradient(ellipse at 34% 27%, rgba(215,177,177,.22) 0 8%, transparent 27%),
+    radial-gradient(ellipse at 65% 40%, rgba(240,184,164,.26) 0 9%, transparent 29%),
+    radial-gradient(ellipse at 88% 24%, rgba(199,173,193,.18) 0 7%, transparent 23%);
+  animation: cloudVoyageBack 64s ease-in-out infinite alternate;
+}
+.scene-clouds-front {
+  z-index: 3;
+  inset: 20% -35% 3%;
+  opacity: calc(var(--scene-cloud-opacity, .2) * .58);
+  filter: blur(15px);
+  background:
+    radial-gradient(ellipse at 8% 58%, rgba(228,215,211,.30) 0 5%, transparent 20%),
+    radial-gradient(ellipse at 45% 74%, rgba(207,198,201,.26) 0 8%, transparent 26%),
+    radial-gradient(ellipse at 78% 48%, rgba(242,190,170,.25) 0 7%, transparent 25%);
+  animation: cloudVoyageFront 43s ease-in-out infinite alternate;
+}
+.scene-light-rays {
+  z-index: 2;
+  position: absolute;
+  inset: -35%;
+  opacity: var(--scene-ray-opacity, 0);
+  transform-origin: var(--sun-x, 50%) var(--sun-y, 20%);
+  background: conic-gradient(from 188deg at var(--sun-x, 50%) var(--sun-y, 20%),
+    transparent 0deg 15deg, rgba(255,218,174,.10) 16deg 19deg,
+    transparent 20deg 38deg, rgba(255,205,162,.08) 39deg 43deg,
+    transparent 44deg 72deg, rgba(255,226,192,.07) 73deg 77deg,
+    transparent 78deg 115deg, rgba(255,211,174,.08) 116deg 120deg,
+    transparent 121deg 360deg);
+  mix-blend-mode: screen;
+  mask-image: radial-gradient(ellipse at var(--sun-x, 50%) var(--sun-y, 20%), #000 0 5%, transparent 67%);
+  animation: raySweep 82s ease-in-out infinite alternate;
+  transition: opacity 24s ease;
+  will-change: transform, opacity;
+}
+.scene-stars {
+  z-index: 4;
+  opacity: var(--stars-opacity);
+  transition: opacity 26s ease;
+}
+.scene-stars::before,
+.scene-stars::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 17% 23%, rgba(255,247,227,.92) 50%, transparent 100%),
+    radial-gradient(1px 1px at 37% 12%, rgba(255,247,227,.78) 50%, transparent 100%),
+    radial-gradient(1.3px 1.3px at 58% 28%, rgba(255,247,227,.90) 50%, transparent 100%),
+    radial-gradient(1px 1px at 73% 16%, rgba(255,247,227,.82) 50%, transparent 100%),
+    radial-gradient(1.4px 1.4px at 91% 35%, rgba(255,247,227,.88) 50%, transparent 100%);
+  animation: starGlint 5.8s ease-in-out infinite alternate;
+}
+.scene-stars::after { transform: translate3d(2%,1%,0); opacity: .55; animation-delay:-2.9s; }
+.scene-haze {
+  z-index: 5;
+  position: absolute;
+  inset: auto -22% -12%;
+  height: 48%;
+  opacity: var(--scene-haze-opacity, .16);
+  background:
+    radial-gradient(ellipse at 21% 58%, rgba(204,210,220,.25) 0 7%, transparent 31%),
+    radial-gradient(ellipse at 55% 40%, rgba(222,201,201,.20) 0 9%, transparent 34%),
+    radial-gradient(ellipse at 82% 65%, rgba(190,198,211,.20) 0 8%, transparent 30%);
+  filter: blur(17px);
+  animation: valleyMist 52s ease-in-out infinite alternate;
+  transition: opacity 24s ease;
+  will-change: transform, opacity;
+}
+.scene-sun-glow {
+  z-index: 6;
+  position: absolute;
+  left: var(--sun-x, 50%);
+  top: var(--sun-y, 18%);
+  width: min(58vw, 740px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  opacity: var(--sun-halo-opacity, 0);
+  transform: translate(-50%,-50%);
+  background: radial-gradient(circle, rgba(255,190,128,.28) 0 7%, rgba(236,114,84,.14) 22%, rgba(198,66,67,.055) 42%, transparent 68%);
+  filter: blur(8px);
+  animation: solarBreath 15s ease-in-out infinite alternate;
+  transition: left 1.25s linear, top 1.25s ease, opacity 22s ease;
+  will-change: left, top, opacity, transform;
+}
+.scene-sun {
+  z-index: 7;
+  width: 56px;
+  height: 56px;
+  left: var(--sun-x);
+  top: var(--sun-y);
+  opacity: var(--sun-opacity);
+  background: radial-gradient(circle at 36% 31%, #fff7db 0 8%, #ffd69b 25%, #ff9b68 58%, #d84f4c 84%, rgba(211,65,57,.1) 100%);
+  box-shadow: 0 0 20px 8px rgba(255,178,111,.36), 0 0 62px 26px rgba(223,83,67,.25), 0 0 115px 54px rgba(191,54,68,.12);
+  transition: left 1.25s linear, top 1.25s ease, opacity 22s ease;
+  animation: sunSurface 9s ease-in-out infinite alternate;
+  will-change: left, top, opacity, transform;
+}
+.scene-sun::after {
+  content: "";
+  position: absolute;
+  inset: -13px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,215,176,.18);
+  box-shadow: 0 0 26px rgba(255,176,124,.18);
+  animation: sunHaloRing 12s ease-in-out infinite alternate;
+}
+.scene-moon {
+  z-index: 7;
+  width: 39px;
+  height: 39px;
+  box-shadow: 0 0 25px 7px rgba(217,224,255,.18), 0 0 70px 24px rgba(135,147,196,.10);
+  animation: moonFloat 18s ease-in-out infinite alternate;
+}
+.scene-ridge {
+  z-index: 8;
+  position: absolute;
+  inset: auto -3% -2%;
+  height: 30%;
+  background: linear-gradient(180deg, rgba(12,14,19,.04), rgba(7,9,14,.68));
+  clip-path: polygon(0 36%, 9% 22%, 17% 34%, 25% 12%, 34% 31%, 44% 19%, 53% 38%, 62% 14%, 70% 33%, 79% 18%, 89% 37%, 100% 17%, 100% 100%, 0 100%);
+  transform: translate3d(0,0,0);
+  animation: ridgeGlide 71s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.scene-colorwash {
+  z-index: 9;
+  background:
+    linear-gradient(90deg, rgba(8,8,12,.76) 0%, rgba(11,9,13,.45) 43%, rgba(10,9,13,.12) 100%),
+    linear-gradient(180deg, var(--scene-wash) 0%, transparent 62%, rgba(5,6,9,.55) 100%);
+  transition: background 28s ease;
+}
+.scene-grain {
+  z-index: 10;
+  position: absolute;
+  inset: 0;
+  opacity: .075;
+  background-image: repeating-radial-gradient(circle at 0 0, rgba(255,255,255,.20) 0 .45px, transparent .55px 2.8px);
+  background-size: 5px 5px;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+@keyframes mountainParallax {
+  0% { transform: scale(1.10) translate3d(-1.15%, .38%, 0); }
+  50% { transform: scale(1.145) translate3d(.15%, -.20%, 0); }
+  100% { transform: scale(1.18) translate3d(1.1%, .18%, 0); }
+}
+@keyframes cloudVoyageBack { 0% { transform: translate3d(-5.5%, .4%, 0) scale(1); } 100% { transform: translate3d(5.5%, -1.2%, 0) scale(1.05); } }
+@keyframes cloudVoyageFront { 0% { transform: translate3d(7%, 0, 0) scale(1.02); } 100% { transform: translate3d(-7%, -1.4%, 0) scale(1.08); } }
+@keyframes raySweep { 0% { transform: rotate(-4deg) scale(1); } 100% { transform: rotate(4deg) scale(1.04); } }
+@keyframes valleyMist { 0% { transform: translate3d(-3.5%,0,0) scale(1); } 100% { transform: translate3d(3.5%,-2%,0) scale(1.07); } }
+@keyframes solarBreath { 0% { scale: .96; } 100% { scale: 1.06; } }
+@keyframes sunSurface { 0% { transform: translate(-50%,-50%) scale(.985); } 100% { transform: translate(-50%,-50%) scale(1.035); } }
+@keyframes sunHaloRing { 0% { transform: scale(.96); opacity: .35; } 100% { transform: scale(1.08); opacity: .9; } }
+@keyframes moonFloat { 0% { transform: translate3d(0,0,0); } 100% { transform: translate3d(-6px,4px,0); } }
+@keyframes ridgeGlide { 0% { transform: translate3d(-.45%,0,0); } 100% { transform: translate3d(.55%,-1.2%,0); } }
+@keyframes starGlint { 0% { opacity: .52; } 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .scene-mountains, .scene-clouds, .scene-light-rays, .scene-haze, .scene-sun-glow,
+  .scene-sun, .scene-sun::after, .scene-moon, .scene-ridge, .scene-stars::before,
+  .scene-stars::after { animation: none !important; transition: none !important; }
+}
