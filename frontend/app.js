@@ -14,6 +14,7 @@
   let selectedPlannerDate = localDateISO();
   let reminderTimer = null;
   let indiaSceneTimer = null;
+  let dashboardTimeTimer = null;
   let searchQuery = '';
   let saveTimer = null;
   let editorSaveTimer = null;
@@ -78,11 +79,178 @@
     const value = (type) => Number(parts.find((part) => part.type === type)?.value || 0);
     return { hour: value('hour'), minute: value('minute'), second: value('second') };
   }
-  const formatGreeting = () => {
-    const h = indiaClockParts().hour;
-    return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  const formatGreeting = (date = new Date()) => {
+    const h = indiaClockParts(date).hour;
+    if (h >= 5 && h < 12) return 'Good morning';
+    if (h >= 12 && h < 17) return 'Good afternoon';
+    if (h >= 17 && h < 21) return 'Good evening';
+    return 'Good night';
   };
   const todayLong = () => new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).format(new Date());
+
+  // Source-linked quotation library. Each entry points to a text/source reference.
+  // The list is deliberately curated: reliable attribution matters more than an inflated count.
+  const QUOTE_LIBRARY = [
+    {
+      text: "One does not become enlightened by imagining figures of light, but by making the darkness conscious.",
+      author: "Carl Jung", work: "The Philosophical Tree · CW 13, para. 335",
+      url: "https://spiritualityandhealth.duke.edu/files/2022/03/JUNG-Religious-Instinct.pdf#page=38"
+    },
+    {
+      text: "One must still have chaos in one to give birth to a dancing star.",
+      author: "Friedrich Nietzsche", work: "Thus Spake Zarathustra · Prologue",
+      url: "https://www.gutenberg.org/files/1998/1998-h/1998-h.htm"
+    },
+    {
+      text: "Above all, don't lie to yourself.",
+      author: "Fyodor Dostoevsky", work: "The Brothers Karamazov · Book II",
+      url: "https://www.gutenberg.org/files/28054/28054-h/28054-h.htm"
+    },
+    {
+      text: "Man needs difficulties; they are necessary for health.",
+      author: "Carl Jung", work: "The Transcendent Function · CW 8",
+      url: "https://www.magicalquote.com/bookquotes/man-needs-difficulties-they-are-necessary-for-health/"
+    },
+    {
+      text: "What does not destroy me, makes me stronger.",
+      author: "Friedrich Nietzsche", work: "Twilight of the Idols · Maxims and Arrows",
+      url: "https://www.publicappeal.org/library/nietzsche/Nietzsche_twilight_of_the_idols/the_twilight_of_the_Idols.htm"
+    },
+    {
+      text: "I am a sick man. I am a spiteful man.",
+      author: "Fyodor Dostoevsky", work: "Notes from the Underground · Part I",
+      url: "https://www.gutenberg.org/files/600/600-h/600-h.htm"
+    },
+    {
+      text: "The secret is that only that which can destroy itself is truly alive.",
+      author: "Carl Jung", work: "Psychology and Alchemy · CW 12",
+      url: "https://www.magicalquote.com/bookquotes/the-secret-is-that-only-that-which-can-destroy-itself-is-truly-alive/"
+    },
+    {
+      text: "He who fights with monsters should be careful lest he thereby become a monster.",
+      author: "Friedrich Nietzsche", work: "Beyond Good and Evil · §146",
+      url: "https://www.gutenberg.org/files/4363/4363-h/4363-h.htm"
+    },
+    {
+      text: "Beauty is a terrible and awful thing!",
+      author: "Fyodor Dostoevsky", work: "The Brothers Karamazov · Book III",
+      url: "https://www.gutenberg.org/files/28054/28054-h/28054-h.htm"
+    },
+    {
+      text: "The shoe that fits one person pinches another; there is no recipe for living that suits all cases.",
+      author: "Carl Jung", work: "Modern Man in Search of a Soul · ch. III",
+      url: "https://www.magicalquote.com/bookquotes/the-shoe-that-fits-one-person-pinches-another/"
+    },
+    {
+      text: "Without music, life would be a mistake.",
+      author: "Friedrich Nietzsche", work: "Twilight of the Idols · Maxims and Arrows",
+      url: "https://www.gutenberg.org/files/52263/52263-h/52263-h.htm"
+    },
+    {
+      text: "My God, a whole moment of happiness! Is that too little for the whole of a man's life?",
+      author: "Fyodor Dostoevsky", work: "White Nights · The Night",
+      url: "https://dev.gutenberg.org/files/36034/36034-h/36034-h.htm"
+    },
+    {
+      text: "The goal is important only as an idea; the essential thing is the opus which leads to the goal.",
+      author: "Carl Jung", work: "The Practice of Psychotherapy · CW 16, para. 400",
+      url: "https://jung.org/news/blog/65/65-Lifes-Work-as-a-Process"
+    },
+    {
+      text: "Only those thoughts that come by walking have any value.",
+      author: "Friedrich Nietzsche", work: "Twilight of the Idols · Maxims and Arrows",
+      url: "https://www.publicappeal.org/library/nietzsche/Nietzsche_twilight_of_the_idols/the_twilight_of_the_Idols.htm"
+    },
+    {
+      text: "If you want to be respected by others, the great thing is to respect yourself.",
+      author: "Fyodor Dostoevsky", work: "The Insulted and Injured · Part III, ch. II",
+      url: "https://www.magicalquote.com/bookquotes/if-you-want-to-be-respected-by-others/"
+    },
+    {
+      text: "Remain faithful to the earth.",
+      author: "Friedrich Nietzsche", work: "Thus Spake Zarathustra · Prologue",
+      url: "https://www.gutenberg.org/files/1998/1998-h/1998-h.htm"
+    },
+    {
+      text: "The higher we soar, the smaller we appear to those who cannot fly.",
+      author: "Friedrich Nietzsche", work: "The Dawn of Day · §574",
+      url: "https://www.gutenberg.org/cache/epub/39955/pg39955-images.html"
+    },
+    {
+      text: "The snake that cannot cast its skin perishes.",
+      author: "Friedrich Nietzsche", work: "The Dawn of Day · §573",
+      url: "https://www.gutenberg.org/cache/epub/39955/pg39955-images.html"
+    },
+    {
+      text: "The battlefield is the heart of man.",
+      author: "Fyodor Dostoevsky", work: "The Brothers Karamazov · Book III",
+      url: "https://www.gutenberg.org/files/28054/28054-h/28054-h.htm"
+    },
+    {
+      text: "Pain and suffering are always inevitable for a large intelligence and a deep heart.",
+      author: "Fyodor Dostoevsky", work: "Crime and Punishment · Part III",
+      url: "https://en.wikisource.org/wiki/Page:Crime_and_Punishment_-_Garnett_-_Neilson_-_1917.djvu/300"
+    },
+    {
+      text: "The meeting of two personalities is like the contact of two chemical substances: if there is any reaction, both are transformed.",
+      author: "Carl Jung", work: "Modern Man in Search of a Soul · p. 49",
+      url: "https://typejung.com/jung/quotes"
+    },
+    {
+      text: "The meaning and design of a problem seem not to lie in its solution, but in our working at it incessantly.",
+      author: "Carl Jung", work: "Modern Man in Search of a Soul · p. 103",
+      url: "https://quotepark.com/works/modern-man-in-search-of-a-soul-2558/"
+    }
+  ];
+
+  function indiaDateKey(date = new Date()) {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).formatToParts(date);
+    const value = (type) => parts.find((part) => part.type === type)?.value || '00';
+    return `${value('year')}-${value('month')}-${value('day')}`;
+  }
+
+  function scheduledQuote(date = new Date()) {
+    const { hour } = indiaClockParts(date);
+    const isNight = hour >= 21 || hour < 6;
+    // Between midnight and 05:59, keep the quotation selected at 21:00 yesterday.
+    const cycleDate = hour < 6 ? new Date(date.getTime() - 86400000) : date;
+    const dateKey = indiaDateKey(cycleDate);
+    const dayNumber = Math.floor(Date.parse(`${dateKey}T00:00:00Z`) / 86400000);
+    // Two sequential slots per IST day; no repeats until the whole curated pool cycles.
+    const sequence = dayNumber * 2 + (isNight ? 1 : 0);
+    const index = ((sequence % QUOTE_LIBRARY.length) + QUOTE_LIBRARY.length) % QUOTE_LIBRARY.length;
+    return {
+      entry: QUOTE_LIBRARY[index],
+      isNight,
+      slotKey: `${dateKey}-${isNight ? 'night' : 'morning'}`
+    };
+  }
+
+  function updateDashboardTimeSensitiveContent() {
+    const greeting = $('homeGreeting');
+    if (greeting) greeting.textContent = `${formatGreeting()}, ${state.settings.ownerName || 'Puneet'}.`;
+
+    const textNode = $('homeQuoteText');
+    if (!textNode) return;
+    const selected = scheduledQuote();
+    if (textNode.dataset.slotKey === selected.slotKey) return;
+
+    textNode.textContent = selected.entry.text;
+    textNode.dataset.slotKey = selected.slotKey;
+    const attribution = $('homeQuoteAttribution');
+    if (attribution) attribution.textContent = `— ${selected.entry.author} · ${selected.entry.work}`;
+    const source = $('homeQuoteSource');
+    if (source) {
+      source.href = selected.entry.url;
+      source.setAttribute('aria-label', `Open source for quote by ${selected.entry.author}`);
+    }
+    const edition = $('homeQuoteEdition');
+    if (edition) edition.textContent = selected.isNight
+      ? 'NIGHT QUOTE · CHANGES AT 6:00 AM IST'
+      : 'MORNING QUOTE · CHANGES AT 9:00 PM IST';
+  }
 
   // The hero's visual solar cycle follows India Standard Time (Asia/Kolkata),
   // with a consistent 06:00 sunrise and 18:00 sunset for the dashboard artwork.
@@ -363,7 +531,9 @@
     await syncAutostartSetting();
     render(); bindGlobalEvents();
     updateIndiaScene();
+    updateDashboardTimeSensitiveContent();
     if (!indiaSceneTimer) indiaSceneTimer = setInterval(updateIndiaScene, 1000);
+    if (!dashboardTimeTimer) dashboardTimeTimer = setInterval(updateDashboardTimeSensitiveContent, 10000);
     await maybeSendDailyBriefing();
     await checkTaskReminders();
     if (!reminderTimer) reminderTimer = setInterval(async () => { await maybeSendDailyBriefing(); await checkTaskReminders(); }, 20000);
@@ -413,7 +583,7 @@
       const label = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
       const glyph = toggle.querySelector('.sidebar-toggle-glyph');
       const labelNode = toggle.querySelector('.sidebar-toggle-label');
-      if (glyph) glyph.textContent = collapsed ? '›' : '‹';
+      if (glyph) glyph.textContent = collapsed ? '›' : '☰';
       else toggle.textContent = collapsed ? '›' : '‹';
       if (labelNode) labelNode.textContent = label;
       toggle.dataset.tooltip = label;
@@ -493,7 +663,7 @@
   function setPage(page) {
     currentPage = page; selectedNoteId = page === 'notes' ? selectedNoteId : selectedNoteId;
     document.querySelectorAll('.nav-item[data-page]').forEach((el) => el.classList.toggle('active', el.dataset.page === page));
-    const names = { home: 'Home', planner: 'Planner', goals: 'Goals & direction', tasks: 'Tasks', projects: 'Projects', notes: 'Notes & ideas', library: 'Knowledge library', habits: 'Habits & tracking', reviews: 'Reviews & reflection', settings: 'Settings' };
+    const names = { home: 'Dashboard', planner: 'Planner', goals: 'Goals & direction', tasks: 'Tasks', projects: 'Projects', notes: 'Notes & ideas', library: 'Knowledge library', habits: 'Habits & tracking', reviews: 'Reviews & reflection', settings: 'Settings' };
     $('crumbCurrent').textContent = names[page] || 'Home'; $('crumbParent').textContent = page === 'home' ? 'Workspace' : 'Workspace';
     render();
   }
@@ -515,7 +685,7 @@
     const pages = { home: renderHome, planner: renderPlanner, goals: renderGoals, tasks: renderTasks, projects: renderProjects, notes: renderNotes, library: renderComingSoon, habits: renderComingSoon, reviews: renderComingSoon, settings: renderSettings };
     $('pageContainer').innerHTML = (pages[currentPage] || renderHome)();
     if (currentPage === 'notes') bindNoteEditor();
-    if (currentPage === 'home') updateIndiaScene();
+    if (currentPage === 'home') { updateIndiaScene(); updateDashboardTimeSensitiveContent(); }
   }
 
   function renderHome() {
@@ -527,77 +697,97 @@
     const weekStart = startOfWeek(today);
     const weekEnd = addDays(weekStart, 6);
     const weekTasks = state.tasks.filter((t) => t.dueDate && t.dueDate >= weekStart && t.dueDate <= weekEnd);
-    const overdue = state.tasks.filter((t) => t.status !== 'completed' && t.dueDate && t.dueDate < today);
-    const recentNotes = [...state.notes].filter((n) => !n.archived).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || '')).slice(0, 3);
-    const activeProjects = state.projects.filter((p) => p.status !== 'completed').slice(0, 3);
-    const focusTask = openToday.find((t) => t.isFocus) || [...openToday].sort((a, b) => (a.priority === 'high' ? 0 : a.priority === 'medium' ? 1 : 2) - (b.priority === 'high' ? 0 : b.priority === 'medium' ? 1 : 2) || (a.dueTime || '99:99').localeCompare(b.dueTime || '99:99'))[0];
+    const weekComplete = weekTasks.filter((t) => t.status === 'completed').length;
+    const weekProgress = weekTasks.length ? Math.round(weekComplete / weekTasks.length * 100) : 0;
+    const activeProjects = state.projects.filter((p) => p.status !== 'completed');
+    const currentGoal = [...state.goals].filter((g) => g.status !== 'completed').sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''))[0]
+      || [...state.goals].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''))[0];
+    const goalProjects = currentGoal ? state.projects.filter((p) => p.goalId === currentGoal.id) : [];
+    const goalProgress = goalProjects.length ? Math.round(goalProjects.reduce((sum, p) => sum + projectProgress(p.id), 0) / goalProjects.length) : 0;
     const owner = esc(state.settings.ownerName || 'Puneet');
     const greeting = formatGreeting();
-    const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
+    const quote = scheduledQuote();
+    const focusTasks = todayTasks.slice(0, 5);
+    const focusMarkup = focusTasks.length ? focusTasks.map((t) => `
+      <div class="crimson-task-row ${t.status === 'completed' ? 'is-complete' : ''}">
+        <input class="task-check" type="checkbox" ${t.status === 'completed' ? 'checked' : ''} data-complete-task="${esc(t.id)}" aria-label="Complete ${esc(t.title)}">
+        <button class="crimson-task-name" data-edit-task="${esc(t.id)}">${esc(t.title)}</button>
+        <span class="crimson-task-time">${t.dueTime ? timeLabel(t.dueTime) : (t.priority || 'NORMAL').toUpperCase()}</span>
+      </div>`).join('') : `
+      <div class="crimson-focus-empty">
+        <span class="crimson-empty-mark">✦</span>
+        <strong>Make today count.</strong>
+        <span>Add the few important things you want to move forward today.</span>
+      </div>`;
     return `
-      <section class="welcome-panel" aria-label="Puneet's daily overview">
-        <div class="india-scene" id="indiaScene" data-phase="night" aria-hidden="true">
-          <div class="scene-mountains"></div>
-          <div class="scene-clouds scene-clouds-back"></div>
-          <div class="scene-light-rays"></div>
-          <div class="scene-clouds scene-clouds-front"></div>
-          <div class="scene-stars"></div>
-          <div class="scene-haze"></div>
-          <div class="scene-sun-glow"></div>
-          <div class="scene-sun"></div>
-          <div class="scene-moon"></div>
-          <div class="scene-ridge"></div>
-          <div class="scene-colorwash"></div>
-          <div class="scene-grain"></div>
-        </div>
+      <section class="welcome-panel reference-hero" aria-label="Puneet's daily overview">
         <div class="welcome-copy">
-          <div class="welcome-kicker"><span>${esc(todayLong())}</span><span class="india-clock" id="indiaSceneClock">IST · --:--</span></div>
-          <h1>${greeting}, ${owner}.</h1>
-          <p>Your day, thoughtfully organised. Focus on what matters and let the rest wait.</p>
-          <div class="welcome-actions">
-            <button class="btn btn-primary" data-action="create-task" data-date="${today}">＋ Add a task</button>
-            <button class="btn btn-soft" data-page="planner">Open planner <span>↗</span></button>
-            <button class="btn btn-quiet" data-action="quick-capture">Quick capture</button>
+          <div class="welcome-kicker"><span>${esc(todayLong()).toUpperCase()}</span></div>
+          <h1 id="homeGreeting">${greeting}, ${owner}.</h1>
+          <p>Stay consistent. Small actions compound.</p>
+        </div>
+      </section>
+
+      <section class="home-stat-grid reference-stats" aria-label="Workspace overview">
+        <button class="home-stat-card" data-page="tasks">
+          <span class="home-stat-icon red">◎</span>
+          <span class="home-stat-copy"><span class="home-stat-label">Tasks completed</span><strong>${completeToday} / ${todayTasks.length}</strong><small>Today's plan</small></span>
+          <span class="stat-progress"><i style="width:${progress}%"></i></span>
+        </button>
+        <button class="home-stat-card" data-page="tasks">
+          <span class="home-stat-icon red">⌁</span>
+          <span class="home-stat-copy"><span class="home-stat-label">Open tasks</span><strong>${tasksOpen().length}</strong><small>Across your workspace</small></span>
+          <span class="stat-progress"><i style="width:${Math.min(100, tasksOpen().length * 8)}%"></i></span>
+        </button>
+        <button class="home-stat-card" data-page="projects">
+          <span class="home-stat-icon red">▤</span>
+          <span class="home-stat-copy"><span class="home-stat-label">Active projects</span><strong>${activeProjects.length}</strong><small>Work in progress</small></span>
+          <span class="stat-progress"><i style="width:${Math.min(100, activeProjects.length * 18)}%"></i></span>
+        </button>
+        <button class="home-stat-card" data-page="planner">
+          <span class="home-stat-icon red">▥</span>
+          <span class="home-stat-copy"><span class="home-stat-label">Weekly progress</span><strong>${weekProgress}%</strong><small>${weekComplete} of ${weekTasks.length} tasks complete</small></span>
+          <span class="stat-progress"><i style="width:${weekProgress}%"></i></span>
+        </button>
+      </section>
+
+      <section class="home-main-grid crimson-home-main reference-home-main">
+        <article class="panel crimson-focus-panel reference-focus-panel">
+          <div class="panel-head">
+            <div><div class="panel-title">Today’s Focus</div><div class="panel-subtitle">A short list. A clear direction.</div></div>
+            <button class="text-link" data-page="planner">View day ↗</button>
           </div>
+          <div class="crimson-task-list">${focusMarkup}</div>
+          <button class="crimson-add-task" data-action="create-task" data-date="${today}">＋ Add task</button>
+        </article>
+        <div class="crimson-side-stack reference-side-stack">
+          <article class="panel crimson-goal-panel reference-goal-panel">
+            <div class="panel-head">
+              <div class="reference-panel-label"><span class="goal-mark">◎</span><span>Current Goal</span></div>
+              <button class="text-link" data-page="goals">All goals ↗</button>
+            </div>
+            ${currentGoal ? `
+              <button class="crimson-goal-title" data-edit-goal="${esc(currentGoal.id)}">${esc(currentGoal.title)}</button>
+              <p>${esc(currentGoal.description || 'Keep your daily actions connected to the bigger picture.')}</p>
+              <div class="crimson-goal-progress-label"><span>Progress</span><strong>${goalProgress}%</strong></div>
+              <div class="crimson-goal-track"><span style="width:${goalProgress}%"></span></div>
+            ` : `
+              <div class="crimson-goal-empty"><strong>Give your effort a direction.</strong><p>Create a meaningful goal and connect projects to see your progress here.</p><button class="text-link" data-action="create-goal">Create your first goal ↗</button></div>
+            `}
+          </article>
+          <article class="panel crimson-quote-panel reference-quote-panel" aria-label="Twice-daily quotation">
+            <span class="crimson-quote-mark">“</span>
+            <p id="homeQuoteText" data-slot-key="${esc(quote.slotKey)}">${esc(quote.entry.text)}</p>
+            <span class="crimson-quote-rule"></span>
+            <div class="quote-footer">
+              <span class="quote-attribution" id="homeQuoteAttribution">— ${esc(quote.entry.author)} · ${esc(quote.entry.work)}</span>
+              <a class="quote-source-link" id="homeQuoteSource" href="${esc(quote.entry.url)}" target="_blank" rel="noopener noreferrer" aria-label="Open quotation source">Source ↗</a>
+            </div>
+            <span class="quote-edition" id="homeQuoteEdition">${quote.isNight ? 'NIGHT QUOTE · CHANGES AT 6:00 AM IST' : 'MORNING QUOTE · CHANGES AT 9:00 PM IST'}</span>
+          </article>
         </div>
-        <div class="welcome-progress">
-          <div class="progress-ring" style="--progress:${progress}"><div><strong>${progress}%</strong><span>today</span></div></div>
-          <div class="progress-ring-copy"><strong>Daily progress</strong><span>${completeToday} of ${todayTasks.length} tasks complete</span><small>${todayTasks.length ? (progress === 100 ? 'A clear day. Well done.' : 'Steady progress, one task at a time.') : 'Add a task to set your day in motion.'}</small></div>
-        </div>
       </section>
-
-      <section class="home-stat-grid">
-        <button class="home-stat-card" data-page="planner"><span class="home-stat-icon green">☷</span><span class="home-stat-label">Today's tasks</span><strong>${todayTasks.length}</strong><small>${openToday.length} remaining</small></button>
-        <button class="home-stat-card" data-page="planner"><span class="home-stat-icon blue">✓</span><span class="home-stat-label">Completed today</span><strong>${completeToday}</strong><small>${todayTasks.length ? `${progress}% of today's plan` : 'Nothing completed yet'}</small></button>
-        <button class="home-stat-card" data-page="planner"><span class="home-stat-icon orange">▦</span><span class="home-stat-label">This week</span><strong>${weekTasks.length}</strong><small>${weekTasks.filter((t) => t.status === 'completed').length} completed</small></button>
-        <button class="home-stat-card" data-page="tasks"><span class="home-stat-icon red">!</span><span class="home-stat-label">Overdue</span><strong>${overdue.length}</strong><small>${overdue.length ? 'Worth reviewing' : 'You are up to date'}</small></button>
-      </section>
-
-      <section class="home-main-grid">
-        <article class="panel focus-panel">
-          <div class="panel-head"><div><div class="panel-kicker">YOUR MAIN PRIORITY</div><div class="panel-title">Task of the day</div><div class="panel-subtitle">One meaningful thing to move forward.</div></div><button class="text-link" data-page="planner">View day ↗</button></div>
-          ${focusTask ? `<div class="focus-task-card"><div class="focus-task-top"><span class="focus-badge">TODAY'S FOCUS</span><span class="priority ${esc(focusTask.priority || 'medium')}">${esc((focusTask.priority || 'medium').toUpperCase())}</span></div><button class="focus-task-title" data-edit-task="${esc(focusTask.id)}">${esc(focusTask.title)}</button><p>${esc(focusTask.description || 'Keep your attention on this next step.')}</p><div class="focus-task-meta"><span>◷ ${focusTask.dueTime ? timeLabel(focusTask.dueTime) : 'Flexible timing'}</span><span>${esc(taskProjectName(focusTask))}</span></div><div class="focus-task-actions"><button class="btn btn-primary btn-small" data-complete-focus="${esc(focusTask.id)}">Mark complete</button><button class="btn btn-small" data-edit-task="${esc(focusTask.id)}">Edit task</button></div></div>` : `<div class="focus-empty"><div class="focus-empty-mark">✦</div><strong>Choose what deserves your attention.</strong><span>Add a task and mark it as your focus for today.</span><button class="btn btn-primary btn-small" data-action="create-task" data-date="${today}" data-focus="true">＋ Add today's focus</button></div>`}
-        </article>
-        <article class="panel schedule-panel">
-          <div class="panel-head"><div><div class="panel-kicker">TODAY · ${esc(dateLabel(today).toUpperCase())}</div><div class="panel-title">Your schedule</div><div class="panel-subtitle">${openToday.length} open ${openToday.length === 1 ? 'task' : 'tasks'} planned.</div></div><button class="icon-button" data-action="create-task" data-date="${today}" title="Add a task">＋</button></div>
-          ${todayTasks.length ? `<div class="today-agenda">${sortedTasks(todayTasks).map((t) => `<div class="agenda-row ${t.status === 'completed' ? 'is-complete' : ''}"><span class="agenda-time">${t.dueTime ? timeLabel(t.dueTime) : 'Anytime'}</span><span class="agenda-rail"><i></i></span><button class="agenda-task" data-edit-task="${esc(t.id)}"><strong>${esc(t.title)}</strong><small>${esc(taskProjectName(t))}</small></button><input class="task-check" type="checkbox" ${t.status === 'completed' ? 'checked' : ''} data-complete-task="${esc(t.id)}" aria-label="Complete ${esc(t.title)}"></div>`).join('')}</div>` : `<div class="schedule-empty"><span>Nothing scheduled yet.</span><button class="text-link" data-action="create-task" data-date="${today}">Add the first task →</button></div>`}
-          ${overdue.length ? `<div class="overdue-note"><span class="status-dot red-dot"></span>${overdue.length} overdue ${overdue.length === 1 ? 'task needs' : 'tasks need'} attention <button class="text-link" data-page="tasks">Review</button></div>` : ''}
-        </article>
-      </section>
-
-      <section class="panel week-strip-panel">
-        <div class="panel-head"><div><div class="panel-kicker">A LITTLE FORWARD VIEW</div><div class="panel-title">This week</div><div class="panel-subtitle">Your next seven days, without the clutter.</div></div><button class="text-link" data-page="planner">Open week ↗</button></div>
-        <div class="week-strip">${days.map((day) => { const ds = tasksForDate(day); const n = ds.filter((t) => t.status !== 'completed').length; const isToday = day === today; return `<button class="week-strip-day ${isToday ? 'is-today' : ''}" data-planner-date="${day}"><span>${new Intl.DateTimeFormat(undefined, { weekday: 'short' }).format(parseLocalDate(day))}</span><strong>${parseLocalDate(day).getDate()}</strong><small>${n ? `${n} ${n === 1 ? 'task' : 'tasks'}` : 'Clear'}</small></button>`; }).join('')}</div>
-      </section>
-
-      <section class="home-lower-grid">
-        <article class="panel"><div class="panel-head"><div><div class="panel-title">Projects in progress</div><div class="panel-subtitle">Keep the important work moving.</div></div><button class="text-link" data-page="projects">All projects ↗</button></div>
-          ${activeProjects.length ? activeProjects.map((p) => `<div class="project-mini"><div class="project-mini-head"><span class="project-mini-name">${esc(p.title)}</span><span class="project-mini-pct">${projectProgress(p.id)}%</span></div><div class="progress-track"><div class="progress-fill" style="width:${projectProgress(p.id)}%"></div></div><div class="project-mini-foot">${state.tasks.filter((t) => t.projectId === p.id && t.status === 'completed').length} of ${state.tasks.filter((t) => t.projectId === p.id).length} tasks completed</div></div>`).join('') : emptyState('▤', 'No active projects yet', 'Give a bigger piece of work its own space.', 'Create a project', 'data-action="create-project"')}
-        </article>
-        <article class="panel"><div class="panel-head"><div><div class="panel-title">Recently edited notes</div><div class="panel-subtitle">Your thinking, kept close.</div></div><button class="text-link" data-page="notes">All notes ↗</button></div>
-          ${recentNotes.length ? `<div class="item-list">${recentNotes.map((n) => `<button class="note-row" data-open-note="${esc(n.id)}"><span class="note-symbol">▧</span><span><span class="note-row-title">${esc(n.title || 'Untitled note')}</span><span class="note-row-meta">Edited ${dateLabel(n.updatedAt || n.createdAt)}</span></span></button>`).join('')}</div>` : emptyState('▧', 'Your notes live here', 'Capture an idea or useful piece of information.', 'Create a note', 'data-action="create-note"')}
-        </article>
-      </section>`;
+    `;
   }
 
   function taskRow(task) {
@@ -929,7 +1119,7 @@
     const summary = planned.length
       ? `${planned.length} task${planned.length === 1 ? '' : 's'} planned today${first ? `. First up: ${first.title}` : ''}. Open Personal OS to see your plan.`
       : 'Your day is open. Take a moment to choose what matters today.';
-    const sent = await sendDesktopNotification(`Good morning, ${state.settings.ownerName || 'Puneet'}`, summary);
+    const sent = await sendDesktopNotification(`${formatGreeting()}, ${state.settings.ownerName || 'Puneet'}`, summary);
     if (sent) { state.settings.lastDailyBriefingDate = today; await saveSettings(); }
   }
 

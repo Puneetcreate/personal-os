@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#090809" />
+  <title>Personal OS — Puneet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-toolbar">
+        <button class="sidebar-toggle" id="sidebarToggle" data-tooltip="Collapse sidebar" title="Collapse sidebar" aria-label="Collapse sidebar" aria-expanded="true">
+          <span class="sidebar-toggle-glyph" aria-hidden="true">☰</span>
+          <span class="sidebar-toggle-label">Toggle navigation</span>
+        </button>
+      </div>
+
+      <div class="brand-row">
+        <div class="brand-mark"><img src="./assets/dragon-logo.png" alt="Personal OS dragon logo" /></div>
+        <div class="brand-copy">
+          <div class="brand-name">Personal OS</div>
+          <div class="brand-subtitle">Puneet’s personal workspace</div>
+        </div>
+      </div>
+
+      <div class="sidebar-label">WORKSPACE</div>
+      <nav class="nav-list" id="mainNav" aria-label="Main navigation">
+        <button class="nav-item active" data-page="home" data-tooltip="Dashboard" aria-label="Dashboard" title="Dashboard"><span class="nav-icon">⌂</span><span>Dashboard</span></button>
+        <button class="nav-item" data-page="planner" data-tooltip="Planner" aria-label="Planner" title="Planner"><span class="nav-icon">▦</span><span>Planner</span><span class="nav-count" id="plannerNavCount">0</span></button>
+        <button class="nav-item" data-page="tasks" data-tooltip="Tasks" aria-label="Tasks" title="Tasks"><span class="nav-icon">☷</span><span>Tasks</span><span class="nav-count" id="taskNavCount">0</span></button>
+        <button class="nav-item" data-page="habits" data-tooltip="Habits" aria-label="Habits" title="Habits"><span class="nav-icon">◉</span><span>Habits</span><span class="soon-dot"></span></button>
+        <button class="nav-item" data-page="notes" data-tooltip="Journal & notes" aria-label="Journal and notes" title="Journal & notes"><span class="nav-icon">▤</span><span>Journal & notes</span></button>
+        <button class="nav-item" data-page="projects" data-tooltip="Projects" aria-label="Projects" title="Projects"><span class="nav-icon">▧</span><span>Projects</span></button>
+        <button class="nav-item" data-page="library" data-tooltip="Resources" aria-label="Resources" title="Resources"><span class="nav-icon">▥</span><span>Resources</span><span class="soon-dot"></span></button>
+        <button class="nav-item" data-page="goals" data-tooltip="Goals" aria-label="Goals" title="Goals"><span class="nav-icon">◎</span><span>Goals</span></button>
+        <button class="nav-item" data-page="reviews" data-tooltip="Reviews" aria-label="Reviews" title="Reviews"><span class="nav-icon">✧</span><span>Reviews</span><span class="soon-dot"></span></button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="storage-card" aria-hidden="true"><div class="storage-icon">⌁</div><div><div class="storage-title">Stored on this device</div><div class="storage-subtitle" id="storageStatus">Private · offline ready</div></div><span class="status-dot"></span></div>
+        <button class="nav-item settings-link" data-page="settings" data-tooltip="Settings" aria-label="Settings" title="Settings"><span class="nav-icon">⚙</span><span>Settings</span></button>
+        <div class="profile-row"><div class="avatar"><img src="./assets/dragon-logo.png" alt="" /></div><div class="profile-copy"><div class="profile-name">Puneet</div><div class="profile-subtitle">Personal workspace</div></div><span class="profile-more">···</span></div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-leading">
+          <button class="search-trigger top-search-trigger" id="searchTrigger" title="Search anything" aria-label="Search anything">
+            <span class="search-glyph" aria-hidden="true">⌕</span><span>Search anything…</span><kbd>Ctrl + K</kbd>
+          </button>
+          <div class="breadcrumbs" aria-hidden="true"><span id="crumbParent">Workspace</span><span class="crumb-sep">/</span><strong id="crumbCurrent">Dashboard</strong></div>
+        </div>
+        <div class="topbar-actions">
+          <div class="save-state" id="saveState"><span class="save-dot"></span><span>All changes saved</span></div>
+          <button class="icon-button top-icon" id="themeQuick" title="Toggle theme" aria-label="Toggle theme">☼</button>
+          <button class="avatar top-avatar" title="Puneet"><img src="./assets/dragon-logo.png" alt="Puneet" /></button>
+        </div>
+      </header>
+      <section class="page-container" id="pageContainer" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <section class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head"><div><div class="eyebrow" id="modalEyebrow">QUICK ACTION</div><h2 id="modalTitle">Create something</h2></div><button class="icon-button" id="modalClose" aria-label="Close">×</button></div>
+      <div id="modalBody"></div>
+    </section>
+  </div>
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+  <input type="file" id="importFile" accept="application/json,.json" hidden />
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
